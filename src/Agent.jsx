@@ -5,6 +5,13 @@ import { Panel, api, rise, Loader, pages } from './ui'
 
 export const suggestions = ['哪个主题最受关注？','哪个主题负向率最高？','车主对舒适性有哪些不满？']
 
+function followups({context,refs}) {
+  const {focus,tone}=context
+  const next=[refs?.length?'再给我两条':'具体说说',tone==='负向'?'那好评呢？':'那差评呢？']
+  if(focus.length===1) next.push(focus[0]==='动力'?'和油耗比呢？':'和动力比呢？')
+  return next
+}
+
 export function Agent({close, preset, source, rows, model, label, openRow, messages, setMessages}) {
   const [draft,setDraft] = useState(preset)
   const [active,setActive] = useState(false)
@@ -16,7 +23,10 @@ export function Agent({close, preset, source, rows, model, label, openRow, messa
     if (preset && model.state==='在线') send(preset)
     return ()=>ctrl.current?.abort()
   },[])
-  useEffect(()=>{chat.current.scrollTop = chat.current.scrollHeight},[messages])
+  useEffect(()=>{
+    const box=chat.current
+    box.scrollTop=box.scrollHeight-(pages && messages.length?Math.max(0,box.lastElementChild.offsetHeight-box.clientHeight+40):0)
+  },[messages])
   async function send(content) {
     const q = content.trim()
     if (!q || active || model.state!=='在线') return
@@ -27,7 +37,8 @@ export function Agent({close, preset, source, rows, model, label, openRow, messa
     render()
     try {
       const history = messages.filter(m=>!m.error).slice(-3).map(({q,a})=>({q,a}))
-      const stream = await api('agent',{ question:q,history,source,live:source==='live'?rows:undefined },ctrl.current.signal)
+      const context=pages?messages.findLast(m=>m.context)?.context:undefined
+      const stream = await api('agent',{ question:q,history,source,context,live:source==='live'?rows:undefined },ctrl.current.signal)
       let buffer = ''
       for await (const chunk of stream.pipeThrough(new TextDecoderStream())) {
         buffer+=chunk
@@ -54,7 +65,7 @@ export function Agent({close, preset, source, rows, model, label, openRow, messa
       {!messages.length && <div className="welcome">
         <div className="orb"><MessageCircleMore size={28}/></div>
         <h2>想了解哪些客户反馈？</h2>
-        <p>我可以统计观点、查找评论原文，也能分析你发来的新评论。</p>
+        <p>{pages?'可以用大白话问我，接着追问“为啥”或“和动力比呢”。我会用车评原文和统计数据回答。':'我可以统计观点、查找评论原文，也能分析你发来的新评论。'}</p>
         {suggestions.map(q=><button key={q} onClick={()=>send(q)} disabled={!online}>{q}<ArrowUpRight size={16}/></button>)}
       </div>}
       {messages.map((m,i)=><motion.div key={i} {...rise} className="turn">
@@ -67,6 +78,9 @@ export function Agent({close, preset, source, rows, model, label, openRow, messa
         </button>)}</div>}
         {!!m.refs?.length && <details><summary><MessagesSquare size={15}/>查看 {m.refs.length} 条原文</summary>
           {m.refs.map(r=><button key={r.id} onClick={()=>openRow('','',r.id)}>{r.text}</button>)}</details>}
+        {pages && !active && i===messages.length-1 && !!m.context?.focus.length && <div className="followups">
+          {followups(m).map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}
+        </div>}
         {m.error && <p role="alert">{m.error}</p>}
       </motion.div>)}
       {active && <Loader>{messages.at(-1)?.tool?'正在整理回答':'正在选择分析工具'}</Loader>}

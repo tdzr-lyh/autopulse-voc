@@ -81,6 +81,9 @@ dialog::backdrop{background:transparent}
 .welcome button,.turn details button,.facts button{width:100%;border:1px solid var(--line);padding:13px;border-radius:6px;justify-content:space-between;text-align:left;color:var(--ink)}
 .welcome button:hover,.turn details button:hover,.facts button:hover{background:var(--surface)}
 .turn{margin:5px 0 23px}
+.followups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.followups button{border:1px solid var(--line);border-radius:24px;padding:6px 12px;min-height:36px;font-size:13px;color:var(--accent);background:var(--surface)}
+@media(max-width:760px){.followups button{min-height:44px}}
 .user-text{padding:10px 16px;line-height:1.72;background:#ffb87923;color:var(--ink);border-radius:8px 8px 2px 8px;max-width:90%;width:fit-content;margin:0 0 14px auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .tool{color:var(--muted);font-size:12px;gap:5px}
 .facts button{display:grid;gap:5px;font-size:12px;margin:7px 0;justify-content:stretch}
