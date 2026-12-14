@@ -34,9 +34,9 @@ export function Agent({close, preset, source, rows, model, label, openRow, messa
         const lines = buffer.split('\n')
         buffer=lines.pop()
         for (const line of lines) {
-          const event = JSON.parse(line)
-          if (event.text) turn.a += event.text
-          else Object.assign(turn,event)
+          const {text,...event} = JSON.parse(line)
+          if (text) turn.a += text
+          Object.assign(turn,event)
         }
         render()
       }

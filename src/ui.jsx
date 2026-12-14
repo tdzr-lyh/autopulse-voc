@@ -2,6 +2,7 @@ import { useId, useEffect, useRef, useState } from 'react'
 import { ChevronDown, Check, X, LoaderCircle, CircleHelp } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { format } from './domain'
+import { browserApi } from './browser'
 
 export const ease = [0.22, 0.76, 0.25, 1]
 export const rise = {
@@ -10,7 +11,7 @@ export const rise = {
 }
 export const pages=import.meta.env.MODE==='pages'
 export async function api(url, body, signal) {
-  if(pages) return (await import('./browser.js')).browserApi(url,body,signal)
+  if(pages) return browserApi(url,body,signal)
   const response = await fetch('/api/' + url, body ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal } : { signal })
   if (!response.ok) throw new Error((await response.json()).error)
   return url === 'agent' ? response.body : response.json()

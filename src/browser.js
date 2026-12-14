@@ -22,7 +22,7 @@ function sentiment(topic,clause){
   if(negative.test(clause)) return '负向'
   if(topic==='价格' && /性价比/.test(clause) && (high || low)) return high?'正向':'负向'
   if(['油耗','价格'].includes(topic) && (high || low)) return high?'负向':'正向'
-  if(/噪|噪声/.test(clause) && /大|小/.test(clause)) return clause.includes('小')?'正向':'负向'
+  if(/噪/.test(clause) && /大|小/.test(clause)) return clause.includes('小')?'正向':'负向'
   if(positive.test(clause) || high || /空间.*大|加速.*快|动力.*强|提速.*快|动力.*足/.test(clause)) return '正向'
   if(low || /动力.*弱|动力.*肉|空间.*小|加速.*慢/.test(clause)) return '负向'
   return '中立'
