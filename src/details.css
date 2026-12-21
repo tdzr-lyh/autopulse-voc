@@ -71,6 +71,9 @@ dialog::backdrop{background:transparent}
 .drawer .panel{width:min(100%,470px)}
 .agent-meta{padding:8px 24px;gap:12px;color:var(--muted);font-size:12px;background:#ffffff06}
 .agent-meta button{margin-left:auto}
+.chat-modes{display:flex;justify-content:center;padding:10px 0 0}
+.chat-modes .segment button{height:36px;padding:0 24px}
+@media(max-width:760px){.chat-modes .segment button{height:44px}}
 .status:before{display:inline-block;content:'';width:7px;height:7px;border-radius:50%;background:#b8b4a7;margin-right:7px}
 .status.ok:before{background:#6b8247}
 .chat{flex:1;overflow:auto;padding:20px 24px;overscroll-behavior:contain}

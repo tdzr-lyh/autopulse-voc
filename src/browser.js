@@ -43,6 +43,49 @@ export function answer(question,rows,previous){
   return insight(question,rows,previous,matchedTopics,classify)
 }
 
+async function cloudChat({question,history},signal) {
+  const recent=[]
+  let left=7500-question.length
+  for(const turn of history.slice(-6).reverse()){
+    left-=turn.q.length+turn.a.length
+    if(left<0 || turn.a.length>3000) break
+    recent.unshift(turn)
+  }
+  const response=await fetch('https://autopulse-voc-chat-tdzr.tdzr522lyh.chatgpt.site/api/chat',{
+    method:'POST',headers:{'Content-Type':'application/json'},signal,
+    credentials:'omit',referrerPolicy:'no-referrer',
+    body:JSON.stringify({question,history:recent})
+  })
+  const encoder=new TextEncoder()
+  const event=value=>encoder.encode(JSON.stringify(value)+'\n')
+  if(!response.ok){
+    const error=await response.json()
+    return new Response(event({error:error.error})).body
+  }
+  let buffer='',done=false,answered=false
+  return response.body.pipeThrough(new TextDecoderStream()).pipeThrough(new TransformStream({
+    transform(chunk,controller){
+      buffer+=chunk
+      const lines=buffer.split('\n')
+      buffer=lines.pop()
+      for(const line of lines){
+        if(!line.startsWith('data:')) continue
+        const data=line.slice(5).trim()
+        if(data==='[DONE]'){done=true;continue}
+        const choice=JSON.parse(data).choices?.[0]
+        if(choice?.delta?.content){
+          answered=true
+          controller.enqueue(event({text:choice.delta.content}))
+        }
+        if(choice?.finish_reason==='length') controller.enqueue(event({text:'\n\n本次回答已达上限，发送“继续”可接着聊。'}))
+      }
+    },
+    flush(controller){
+      if(!done || !answered) controller.enqueue(event({error:'回复未完成，请重新提问。'}))
+    }
+  }))
+}
+
 let data
 export async function browserApi(url,body,signal){
   signal?.throwIfAborted()
@@ -61,6 +104,7 @@ export async function browserApi(url,body,signal){
     case 'analyze':
       return {id:crypto.randomUUID().slice(0,12),text:body.text,views:classify(body.text)}
     case 'agent': {
+      if(body.mode==='chat') return cloudChat(body,signal)
       const rows=body.source==='live'?body.live:data[body.source]
       return new Response(JSON.stringify(answer(body.question,rows,body.context))+'\n').body
     }

@@ -123,7 +123,7 @@ function App({data}) {
   }
   function reviews(topic='',tone='',id=''){nav('reviews',{topic,tone,id})}
   function ask(preset=''){setQuestion(preset);setDialog('agent')}
-  function changeSource(s){setSource(s);setFilter(empty);setTopic('');setMessages([])}
+  function changeSource(s){setSource(s);setFilter(empty);setTopic('');setMessages(previous=>previous.filter(m=>m.mode==='自由对话'))}
   useEffect(()=>{
     if(pages) return
     const sync = next=>setModel(prev=>prev.state===next.state && prev.model===next.model ? prev : next)
@@ -151,7 +151,7 @@ function App({data}) {
         {name}{page===key && <motion.span layoutId="nav" transition={{duration:.3,ease}}/>}
       </button>)}</nav>
       <div className="right-actions"><button className="icon" aria-label="数据说明" onClick={info}><CircleHelp size={20}/></button>
-        <button className="primary ai-button" onClick={()=>ask()}><MessageCircleMore size={17}/>{pages?'数据助手':'AI 助手'}</button>
+        <button className="primary ai-button" onClick={()=>ask()}><MessageCircleMore size={17}/>AI 助手</button>
       </div>
     </div></header>
     <main>
@@ -189,7 +189,7 @@ function App({data}) {
       {dialog==='info' && <Panel title="数据与统计说明" close={close}>
         <div className="about">
           <h3>BDCI 2018 汽车评论</h3>
-          {pages && <p>公开版重新编排了评论编号，疑似包含联系方式的正文已隐藏，统计保留对应标注。新评论在浏览器内按关键词和情感规则分析，可能漏判反讽或复杂句。助手可进行统计和原文检索。</p>}
+          {pages && <p>公开版重新编排了评论编号，疑似包含联系方式的正文已隐藏，统计保留对应标注。新评论在浏览器内按关键词和情感规则分析，可能漏判反讽或复杂句。车评分析在本页进行。自由对话会将你的问题和最近最多六轮对话发送至 DeepSeek，不会自动上传看板或评论。全站每天共享 100 次云端请求，北京时间零点重置。</p>}
           <p>默认看板使用训练集人工标注。按评论编号去重后有 {format(data.train.length)} 条评论，每个主题对应一条观点。同一条评论可以表达不同的情感。</p>
           <h3>模型分析范围</h3>
           <p>从 {format(data.testCount)} 条无标签测试评论中等距抽取 {data.sample.length} 条，由 DeepSeek-R1 8B 逐条识别。这些预测没有标准答案。切换数据源可单独查看抽样结果或本次输入。</p>
